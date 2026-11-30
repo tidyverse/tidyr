@@ -169,6 +169,18 @@ test_that("unnest() works on foreign list types recognized by `vec_is_list()` (#
 
 # other methods -----------------------------------------------------------------
 
+test_that("unnesting a base data frame returns a tibble", {
+  df <- data.frame(id = 1L)
+  df$x <- list(c(a = 2L, b = 3L))
+
+  long <- tibble(id = c(1L, 1L))
+  wide <- tibble(id = 1L)
+  expect_identical(unnest(df, x)[, "id"], long)
+  expect_identical(unnest_longer(df, x)[, "id"], long)
+  expect_identical(unnest_wider(df, x)[, "id"], wide)
+  expect_identical(suppressMessages(unnest_auto(df, x))[, "id"], wide)
+})
+
 test_that("rowwise_df becomes grouped_df", {
   skip_if_not_installed("dplyr", "0.8.99")
 

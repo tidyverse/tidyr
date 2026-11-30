@@ -143,7 +143,7 @@ unnest_longer <- function(
     )
   }
 
-  unpack(
+  unnest_unpack(
     data = data,
     cols = all_of(col_names),
     names_repair = names_repair,
