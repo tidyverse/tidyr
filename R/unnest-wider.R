@@ -192,13 +192,36 @@ col_to_wide <- function(
   if (has_identical_elements) {
     ptype <- elt_ptype
   } else {
+    has_duplicates <- some(out, function(x) vec_duplicate_any(names(x)))
+    if (has_duplicates) {
+      # Match repeated names by occurrence when combining differently shaped rows.
+      elt_ptype <- index_wide_names(elt_ptype)
+      out <- map(out, index_wide_names)
+    }
+
     ptype <- vec_ptype_common(elt_ptype, !!!out)
     out <- vec_cast_common(!!!out, .to = ptype)
+
+    if (has_duplicates) {
+      # Leave final name repair to unpack(), including any outer column names.
+      names <- sub("^[0-9]+:", "", names(ptype))
+      names(ptype) <- names
+      out <- map(out, set_names, names)
+    }
   }
 
   out <- new_list_of(out, ptype = ptype)
 
   out
+}
+
+index_wide_names <- function(x) {
+  names <- names(x)
+  index <- integer(length(names))
+  for (loc in vec_group_loc(names)$loc) {
+    index[loc] <- seq_along(loc)
+  }
+  set_names(x, paste0(index, ":", names, recycle0 = TRUE))
 }
 
 # Convert a list element to a wide tibble with:

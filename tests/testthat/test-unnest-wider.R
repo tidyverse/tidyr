@@ -279,6 +279,23 @@ test_that("catches duplicate inner names in the same vector", {
   expect_named(out, c("a...1", "a...2"))
 })
 
+test_that("duplicate inner names match by occurrence across rows", {
+  df <- tibble(col = list(c(a = 1, b = 2, a = 3), c(b = 4, a = 5), NULL))
+  widen <- function(df) unnest_wider(df, col, names_repair = "minimal")
+
+  out <- widen(df)
+  expect_named(out, c("a", "b", "a"))
+  expect_equal(out[[1]], c(1, 5, NA))
+  expect_equal(out[[2]], c(2, 4, NA))
+  expect_equal(out[[3]], c(3, NA, NA))
+
+  out <- widen(df[3:1, ])
+  expect_named(out, c("b", "a", "a"))
+  expect_equal(out[[1]], c(NA, 4, 2))
+  expect_equal(out[[2]], c(NA, 5, 1))
+  expect_equal(out[[3]], c(NA, NA, 3))
+})
+
 test_that("unnest_wider() advises on outer / inner name duplication (#1367)", {
   df <- tibble(x = 1, y = list(list(x = 2)))
 
