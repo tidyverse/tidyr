@@ -1,5 +1,8 @@
 # tidyr (development version)
 
+* `unnest_wider()` keeps repeated fields when their counts differ across rows
+  (@yucheng-du, #1501).
+
 * `chop()` gains a `by` argument for specifying grouping columns, similar to `nest(.by =)` (@hrryt, #1490).
 
 * Specifying `chop()`'s `cols` argument by position is soft-deprecated. It must instead be specified by name, which better communicates intent now that `chop()` also has a `by` argument (#1490).
