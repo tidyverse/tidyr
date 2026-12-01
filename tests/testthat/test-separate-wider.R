@@ -1,3 +1,22 @@
+test_that("separate_wider_*() preserves data frame row names (#1500)", {
+  df <- data.frame(x = c("a-b", "c-d"), row.names = c("r2", "r1"))
+  expected <- data.frame(
+    a = c("a", "c"),
+    b = c("b", "d"),
+    row.names = row.names(df)
+  )
+
+  expect_identical(
+    separate_wider_delim(df, x, "-", names = c("a", "b")),
+    expected
+  )
+  expect_identical(separate_wider_position(df, x, c(a = 1, 1, b = 1)), expected)
+  expect_identical(
+    separate_wider_regex(df, x, c(a = ".", "-", b = ".")),
+    expected
+  )
+})
+
 # separate_wider_delim --------------------------------------------------------
 
 test_that("separate_wider_delim() can create column names", {

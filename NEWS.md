@@ -1,5 +1,9 @@
 # tidyr (development version)
 
+* `unpack()` and `separate_wider_*()` now preserve the row names and class of
+  base data frames. `pack()` keeps row names only on the outer data frame
+  (@kshptl, #1500).
+
 * `chop()` gains a `by` argument for specifying grouping columns, similar to `nest(.by =)` (@hrryt, #1490).
 
 * Specifying `chop()`'s `cols` argument by position is soft-deprecated. It must instead be specified by name, which better communicates intent now that `chop()` also has a `by` argument (#1490).

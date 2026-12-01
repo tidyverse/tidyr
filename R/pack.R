@@ -88,7 +88,7 @@ pack <- function(.data, ..., .names_sep = NULL, .error_call = current_env()) {
   unpacked <- setdiff(names(.data), unlist(map(cols, names)))
   unpacked <- .data[unpacked]
 
-  packed <- map(cols, ~ .data[.x])
+  packed <- map(cols, ~ tibble::remove_rownames(.data[.x]))
 
   if (!is.null(.names_sep)) {
     packed <- imap(packed, strip_names, names_sep = .names_sep)
@@ -97,6 +97,8 @@ pack <- function(.data, ..., .names_sep = NULL, .error_call = current_env()) {
   packed <- new_data_frame(packed, n = vec_size(.data))
 
   out <- vec_cbind(unpacked, packed, .error_call = .error_call)
+  # Column binding can discard integer row names.
+  attr(out, "row.names") <- .row_names_info(.data, type = 0L)
 
   reconstruct_tibble(.data, out)
 }
@@ -165,8 +167,9 @@ unpack <- function(
   names(out) <- names
 
   size <- vec_size(data)
+  row_names <- .row_names_info(data, type = 0L)
   out <- df_list(!!!out, .size = size, .name_repair = "minimal")
-  out <- tibble::new_tibble(out, nrow = size)
+  out <- new_data_frame(out, n = size, row.names = row_names)
 
   names(out) <- vec_as_names(
     names = names(out),

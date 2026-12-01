@@ -199,7 +199,7 @@ unnest.data.frame <- function(
     error_call = error_call
   )
 
-  unpack(
+  unnest_unpack(
     data = data,
     cols = all_of(cols),
     names_sep = names_sep,
@@ -230,4 +230,14 @@ unnest.rowwise_df <- function(
   out <- dplyr::grouped_df(out, dplyr::group_vars(data))
 
   out
+}
+
+# The unnesting functions also return tibbles for bare data frames.
+unnest_unpack <- function(...) {
+  out <- unpack(...)
+  if (tibble::is_tibble(out)) {
+    return(out)
+  }
+
+  tibble::new_tibble(out, nrow = vec_size(out))
 }

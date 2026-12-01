@@ -9,6 +9,14 @@ test_that("can pack multiple columns", {
   expect_equal(out$b, df[c("b1", "b2")])
 })
 
+test_that("pack() keeps row names only on the outer data frame (#1500)", {
+  df <- data.frame(x = 1:2, row.names = c(8L, 4L))
+  out <- pack(df, inner = x)
+
+  expect_identical(row.names(out), row.names(df))
+  expect_identical(out$inner, data.frame(x = 1:2))
+})
+
 test_that("packing no columns returns input", {
   df <- tibble(a1 = 1, a2 = 2, b1 = 1, b2 = 2)
   expect_equal(pack(df), df)
@@ -58,6 +66,16 @@ test_that("grouping is preserved", {
     dplyr::group_by(g) |>
     unpack(x)
   expect_equal(dplyr::group_vars(out), "g")
+})
+
+test_that("unpack() keeps the outer row names of a base data frame (#1500)", {
+  df <- data.frame(row.names = c("b", "a"))
+  df$inner <- data.frame(x = 1:2, row.names = c("c", "d"))
+
+  expect_identical(
+    unpack(df, inner),
+    data.frame(x = 1:2, row.names = c("b", "a"))
+  )
 })
 
 test_that("non-df-cols are skipped (#1153)", {
