@@ -1,5 +1,8 @@
 # tidyr (development version)
 
+* `separate_wider_*()` keeps each original column before its new columns when
+  `cols_remove = FALSE` (@M-Colley, #1587).
+
 * `chop()` gains a `by` argument for specifying grouping columns, similar to `nest(.by =)` (@hrryt, #1490).
 
 * Specifying `chop()`'s `cols` argument by position is soft-deprecated. It must instead be specified by name, which better communicates intent now that `chop()` also has a `by` argument (#1490).

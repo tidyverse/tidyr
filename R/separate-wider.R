@@ -238,11 +238,10 @@ str_separate_wider_delim <- function(
     align_direction = if (too_few == "align_end") "end" else "start"
   )
 
-  if (!cols_remove || too_few == "debug" || too_many == "debug") {
-    out[[col]] <- x
-  }
+  debug <- too_few == "debug" || too_many == "debug"
+  out <- separate_wider_keep(out, x, col, cols_remove, debug)
 
-  if (too_few == "debug" || too_many == "debug") {
+  if (debug) {
     separate_warn_debug(col, names_sep, c("ok", "pieces", "remainder"))
     sep_loc <- stringr::str_locate_all(x, delim)
     sep_last <- map(sep_loc, function(x) if (nrow(x) < p) NA else x[p, "start"])
@@ -360,11 +359,10 @@ str_separate_wider_position <- function(
     align_direction = if (too_few == "end") "end" else "start"
   )
 
-  if (!cols_remove || too_few == "debug" || too_many == "debug") {
-    out[[col]] <- x
-  }
+  debug <- too_few == "debug" || too_many == "debug"
+  out <- separate_wider_keep(out, x, col, cols_remove, debug)
 
-  if (too_few == "debug" || too_many == "debug") {
+  if (debug) {
     separate_warn_debug(col, names_sep, c("ok", "width", "remainder"))
     problem <- !is.na(x) &
       ((too_few == "debug" & width < expected_width) |
@@ -462,9 +460,8 @@ str_separate_wider_regex <- function(
   out <- as_tibble(matches, .name_repair = "none")
   colnames(out) <- names2(patterns)[has_name]
 
-  if (!cols_remove || too_few == "debug") {
-    out[[col]] <- x
-  }
+  debug <- too_few == "debug"
+  out <- separate_wider_keep(out, x, col, cols_remove, debug)
 
   match_count <- ifelse(is.na(x), NA, length(patterns))
   remainder <- ifelse(is.na(x), NA, "")
@@ -515,7 +512,7 @@ str_separate_wider_regex <- function(
     }
   }
 
-  if (too_few == "debug") {
+  if (debug) {
     separate_warn_debug(col, names_sep, c("ok", "matches", "remainder"))
     out[debug_name(col, names_sep, "ok")] <- !problems
     out[debug_name(col, names_sep, "matches")] <- match_count
@@ -526,6 +523,17 @@ str_separate_wider_regex <- function(
 }
 
 # helpers -----------------------------------------------------------------
+
+separate_wider_keep <- function(out, x, col, cols_remove, debug) {
+  if (!cols_remove || debug) {
+    out[[col]] <- x
+  }
+  if (!cols_remove) {
+    i <- match(col, names(out))
+    out <- out[c(i, seq_along(out)[-i])]
+  }
+  out
+}
 
 map_unpack <- function(
   data,
