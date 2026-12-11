@@ -1,3 +1,43 @@
+test_that("separate_wider functions keep retained columns before new columns", {
+  df <- tibble(before = 1L, key = "a_b", after = 2L)
+  expected <- tibble(
+    before = 1L,
+    key = "a_b",
+    left = "a",
+    right = "b",
+    after = 2L
+  )
+
+  expect_identical(
+    separate_wider_delim(
+      df,
+      key,
+      delim = "_",
+      names = c("left", "right"),
+      cols_remove = FALSE
+    ),
+    expected
+  )
+  expect_identical(
+    separate_wider_position(
+      df,
+      key,
+      widths = c(left = 1, 1, right = 1),
+      cols_remove = FALSE
+    ),
+    expected
+  )
+  expect_identical(
+    separate_wider_regex(
+      df,
+      key,
+      patterns = c(left = ".", "_", right = "."),
+      cols_remove = FALSE
+    ),
+    expected
+  )
+})
+
 # separate_wider_delim --------------------------------------------------------
 
 test_that("separate_wider_delim() can create column names", {
