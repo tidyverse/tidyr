@@ -7,7 +7,8 @@
 full_seq(x, period, tol = 1e-06)
 }
 \arguments{
-\item{x}{A numeric vector.}
+\item{x}{A numeric vector. Missing and infinite values are ignored. If \code{x}
+has no finite values, \code{full_seq()} returns an empty vector.}
 
 \item{period}{Gap between each observation. The existing data will be
 checked to ensure that it is actually of this periodicity.}
