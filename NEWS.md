@@ -1,5 +1,8 @@
 # tidyr (development version)
 
+* `full_seq()` ignores missing and infinite input values and returns an empty
+  vector if the input has no finite values (@M-Colley, #1496).
+
 * `chop()` gains a `by` argument for specifying grouping columns, similar to `nest(.by =)` (@hrryt, #1490).
 
 * Specifying `chop()`'s `cols` argument by position is soft-deprecated. It must instead be specified by name, which better communicates intent now that `chop()` also has a `by` argument (#1490).
