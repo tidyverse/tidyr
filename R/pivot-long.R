@@ -338,13 +338,24 @@ pivot_longer_spec <- function(
     cli::cli_abort("Unknown {.arg cols_vary} value.", .internal = TRUE)
   }
 
-  out <- wrap_error_names(vec_cbind(
-    data_cols,
-    keys,
-    vals,
-    .name_repair = names_repair,
-    .error_call = error_call
-  ))
+  out <- wrap_error_names(
+    vec_cbind(
+      data_cols,
+      keys,
+      vals,
+      .name_repair = names_repair,
+      .error_call = error_call
+    ),
+    duplicate_hint = {
+      conflicts <- intersect(names(data_cols), names(keys))
+      if (length(conflicts) > 0L) {
+        cli::format_message(c(
+          i = "The input already contains {.val {conflicts}}.",
+          i = "Use a different {.arg names_to} in {.fn pivot_longer}."
+        ))
+      }
+    }
+  )
 
   if (values_drop_na && vec_any_missing(vals)) {
     out <- vec_slice(out, !vec_detect_missing(vals))

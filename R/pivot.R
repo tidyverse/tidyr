@@ -53,11 +53,18 @@ check_pivot_spec <- function(spec, call = caller_env()) {
   spec
 }
 
-wrap_error_names <- function(code) {
+wrap_error_names <- function(code, duplicate_hint = NULL) {
   withCallingHandlers(
     code,
     vctrs_error_names = function(cnd) {
-      cnd$arg <- "names_repair"
+      if (
+        inherits(cnd, "vctrs_error_names_must_be_unique") &&
+          !is.null(duplicate_hint)
+      ) {
+        cnd$footer <- c(duplicate_hint, cnd_footer(cnd))
+      } else {
+        cnd$arg <- "names_repair"
+      }
       cnd_signal(cnd)
     }
   )
