@@ -254,6 +254,35 @@ test_that("unnest keeps list cols", {
   expect_equal(names(out), c("x", "y", "z"))
 })
 
+
+test_that("unnest dispatches method-specific arguments before processing old options", {
+  unnest.tidyr_tracking_test <- function(data, cols, ..., .messages) {
+    expect_identical(.messages, c("one", "two"))
+    unnest.data.frame(data, {{ cols }}, ...)
+  }
+
+  data <- tibble(items = list(1:2, 3L, 4L))
+  class(data) <- c("tidyr_tracking_test", class(data))
+  out <- unnest(data, items, .messages = c("one", "two"))
+
+  expect_identical(out, tibble(items = 1:4))
+})
+
+
+test_that("the registered unnest methods retain distinct rowwise behavior", {
+  data <- tibble(g = 1, items = list(1:2)) |> dplyr::rowwise(g)
+  expected <- tibble(g = c(1, 1), items = 1:2)
+
+  expect_equal(unnest.data.frame(data, items), expected)
+  expect_equal(unnest.rowwise_df(data, items), dplyr::grouped_df(expected, "g"))
+})
+
+test_that("an injected missing selector preserves the list column", {
+  data <- tibble(x = list(1L, 2L))
+  out <- unnest(data, !!rlang::missing_arg())
+  expect_identical(out, data)
+})
+
 # Deprecated behaviours ---------------------------------------------------
 
 test_that("cols must go in cols", {
