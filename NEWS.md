@@ -1,5 +1,7 @@
 # tidyr (development version)
 
+* `unnest()` dispatches to S3 methods before processing deprecated arguments, so methods can accept their own `...` arguments (#1612, @M-Colley).
+
 * `chop()` gains a `by` argument for specifying grouping columns, similar to `nest(.by =)` (@hrryt, #1490).
 
 * Specifying `chop()`'s `cols` argument by position is soft-deprecated. It must instead be specified by name, which better communicates intent now that `chop()` also has a `by` argument (#1490).

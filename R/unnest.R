@@ -83,151 +83,139 @@ unnest <- function(
   .sep = deprecated(),
   .preserve = deprecated()
 ) {
-  deprecated <- FALSE
-  if (!missing(.preserve)) {
-    lifecycle::deprecate_warn(
-      "1.0.0",
-      "unnest(.preserve = )",
-      details = "All list-columns are now preserved",
-      always = TRUE
-    )
-    deprecated <- TRUE
-    .preserve <- tidyselect::vars_select(tbl_vars(data), !!enquo(.preserve))
-  } else {
-    .preserve <- NULL
-  }
-
-  if (missing(cols) && missing(...)) {
-    list_cols <- names(data)[map_lgl(data, is_list)]
-    cols <- expr(c(!!!syms(setdiff(list_cols, .preserve))))
-    cli::cli_warn(c(
-      "`cols` is now required when using `unnest()`.",
-      i = "Please use `cols = {expr_text(cols)}`."
-    ))
-    deprecated <- TRUE
-  }
-
-  if (missing(...)) {
-    cols <- enquo(cols)
-  } else {
-    dots <- enquos(cols, ..., .named = TRUE, .ignore_empty = "all")
-    data <- dplyr::mutate(data, !!!dots)
-
-    cols <- expr(c(!!!syms(names(dots))))
-    unnest_call <- expr(unnest(!!cols))
-    cli::cli_warn(c(
-      "`unnest()` has a new interface. See `?unnest` for details.",
-      i = "Try `df |> {expr_text(unnest_call)}`, with `mutate()` if needed."
-    ))
-    deprecated <- TRUE
-  }
-
-  if (!is_missing(.drop)) {
-    lifecycle::deprecate_warn(
-      "1.0.0",
-      "unnest(.drop = )",
-      details = "All list-columns are now preserved.",
-      always = TRUE
-    )
-    deprecated <- TRUE
-  }
-
-  if (!is_missing(.id)) {
-    lifecycle::deprecate_warn(
-      "1.0.0",
-      "unnest(.id = )",
-      details = "Manually create column of names instead.",
-      always = TRUE
-    )
-    deprecated <- TRUE
-    first_col <- tidyselect::vars_select(tbl_vars(data), !!cols)[[1]]
-    data[[.id]] <- names(data[[first_col]])
-  }
-
-  if (!is_missing(.sep)) {
-    lifecycle::deprecate_warn(
-      "1.0.0",
-      "unnest(.sep = )",
-      details = glue("Use `names_sep = '{.sep}'` instead.")
-    )
-    deprecated <- TRUE
-    names_sep <- .sep
-  }
-
-  if (deprecated) {
-    return(unnest(
-      data,
-      cols = !!cols,
-      names_sep = names_sep,
-      keep_empty = keep_empty,
-      ptype = ptype,
-      names_repair = tidyr_legacy
-    ))
-  }
-
   UseMethod("unnest")
 }
 
-#' @export
-unnest.data.frame <- function(
-  data,
-  cols,
-  ...,
-  keep_empty = FALSE,
-  ptype = NULL,
-  names_sep = NULL,
-  names_repair = "check_unique",
-  .drop = "DEPRECATED",
-  .id = "DEPRECATED",
-  .sep = "DEPRECATED",
-  .preserve = "DEPRECATED"
-) {
-  error_call <- current_env()
+new_unnest_method <- function(rowwise) {
+  force(rowwise)
 
-  cols <- tidyselect::eval_select(
-    expr = enquo(cols),
-    data = data,
-    allow_rename = FALSE
-  )
-  cols <- unname(cols)
+  function(
+    data,
+    cols,
+    ...,
+    keep_empty = FALSE,
+    ptype = NULL,
+    names_sep = NULL,
+    names_repair = "check_unique",
+    .drop = deprecated(),
+    .id = deprecated(),
+    .sep = deprecated(),
+    .preserve = deprecated()
+  ) {
+    error_call <- current_env()
 
-  data <- unchop(
-    data = data,
-    cols = all_of(cols),
-    keep_empty = keep_empty,
-    ptype = ptype,
-    error_call = error_call
-  )
+    deprecated <- FALSE
+    if (!missing(.preserve)) {
+      lifecycle::deprecate_warn(
+        "1.0.0",
+        "unnest(.preserve = )",
+        details = "All list-columns are now preserved",
+        always = TRUE
+      )
+      deprecated <- TRUE
+      .preserve <- tidyselect::vars_select(tbl_vars(data), !!enquo(.preserve))
+    } else {
+      .preserve <- NULL
+    }
 
-  unpack(
-    data = data,
-    cols = all_of(cols),
-    names_sep = names_sep,
-    names_repair = names_repair,
-    error_call = error_call
-  )
+    if (missing(cols) && missing(...)) {
+      list_cols <- names(data)[map_lgl(data, is_list)]
+      cols <- expr(c(!!!syms(setdiff(list_cols, .preserve))))
+      cli::cli_warn(c(
+        "`cols` is now required when using `unnest()`.",
+        i = "Please use `cols = {expr_text(cols)}`."
+      ))
+      deprecated <- TRUE
+    }
+
+    if (missing(...)) {
+      cols <- enquo(cols)
+    } else {
+      dots <- enquos(cols, ..., .named = TRUE, .ignore_empty = "all")
+      data <- dplyr::mutate(data, !!!dots)
+
+      cols <- expr(c(!!!syms(names(dots))))
+      unnest_call <- expr(unnest(!!cols))
+      cli::cli_warn(c(
+        "`unnest()` has a new interface. See `?unnest` for details.",
+        i = "Try `df |> {expr_text(unnest_call)}`, with `mutate()` if needed."
+      ))
+      deprecated <- TRUE
+    }
+
+    if (!is_missing(.drop)) {
+      lifecycle::deprecate_warn(
+        "1.0.0",
+        "unnest(.drop = )",
+        details = "All list-columns are now preserved.",
+        always = TRUE
+      )
+      deprecated <- TRUE
+    }
+
+    if (!is_missing(.id)) {
+      lifecycle::deprecate_warn(
+        "1.0.0",
+        "unnest(.id = )",
+        details = "Manually create column of names instead.",
+        always = TRUE
+      )
+      deprecated <- TRUE
+      first_col <- tidyselect::vars_select(tbl_vars(data), !!cols)[[1]]
+      data[[.id]] <- names(data[[first_col]])
+    }
+
+    if (!is_missing(.sep)) {
+      lifecycle::deprecate_warn(
+        "1.0.0",
+        "unnest(.sep = )",
+        details = glue("Use `names_sep = '{.sep}'` instead.")
+      )
+      deprecated <- TRUE
+      names_sep <- .sep
+    }
+
+    if (deprecated) {
+      names_repair <- tidyr_legacy
+    }
+
+    if (rowwise) {
+      groups <- dplyr::group_vars(data)
+      data <- as_tibble(data)
+    }
+
+    cols <- tidyselect::eval_select(
+      expr = cols,
+      data = data,
+      allow_rename = FALSE
+    )
+    cols <- unname(cols)
+
+    data <- unchop(
+      data = data,
+      cols = all_of(cols),
+      keep_empty = keep_empty,
+      ptype = ptype,
+      error_call = error_call
+    )
+
+    out <- unpack(
+      data = data,
+      cols = all_of(cols),
+      names_sep = names_sep,
+      names_repair = names_repair,
+      error_call = error_call
+    )
+
+    if (rowwise) {
+      out <- dplyr::grouped_df(out, groups)
+    }
+    out
+  }
 }
 
-#' @export
-unnest.rowwise_df <- function(
-  data,
-  cols,
-  ...,
-  keep_empty = FALSE,
-  ptype = NULL,
-  names_sep = NULL,
-  names_repair = "check_unique"
-) {
-  out <- unnest.data.frame(
-    as_tibble(data),
-    {{ cols }},
-    keep_empty = keep_empty,
-    ptype = ptype,
-    names_sep = names_sep,
-    names_repair = names_repair
-  )
+#' @exportS3Method unnest data.frame
+unnest.data.frame <- new_unnest_method(rowwise = FALSE)
 
-  out <- dplyr::grouped_df(out, dplyr::group_vars(data))
-
-  out
-}
+#' @exportS3Method unnest rowwise_df
+unnest.rowwise_df <- new_unnest_method(rowwise = TRUE)
