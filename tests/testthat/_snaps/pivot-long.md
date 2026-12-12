@@ -23,7 +23,8 @@
       ! Names must be unique.
       x These names are duplicated:
         * "x" at locations 1 and 2.
-      i Use argument `names_repair` to specify repair strategy.
+      i The input already contains "x".
+      i Use a different `names_to` in `pivot_longer()`.
 
 ---
 

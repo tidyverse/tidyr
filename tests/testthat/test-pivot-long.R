@@ -193,6 +193,12 @@ test_that("error when overwriting existing column", {
     out <- pivot_longer(df, y, names_to = "x", names_repair = "unique")
   )
   expect_named(out, c("x...1", "x...2", "value"))
+
+  expect_error(
+    pivot_longer(df, y, values_to = "x"),
+    "Use argument `names_repair`",
+    class = "vctrs_error_names_must_be_unique"
+  )
 })
 
 test_that("grouping is preserved", {

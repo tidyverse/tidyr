@@ -1,5 +1,8 @@
 # tidyr (development version)
 
+* `pivot_longer()` suggests a different `names_to` when a generated name column
+  conflicts with a retained input column (@M-Colley, #1494).
+
 * `chop()` gains a `by` argument for specifying grouping columns, similar to `nest(.by =)` (@hrryt, #1490).
 
 * Specifying `chop()`'s `cols` argument by position is soft-deprecated. It must instead be specified by name, which better communicates intent now that `chop()` also has a `by` argument (#1490).
